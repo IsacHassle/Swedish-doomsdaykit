@@ -50,7 +50,7 @@ for line in open(os.path.join(KIT, "config", "libraries.txt")):
     (warnings if extra or newer else problems).append(note)
 
 required = {
-    "MCF brochure (Swedish)": "https://rib.msb.se/filer/pdf/30828.pdf",
+    "MCF brochure (Swedish)": "https://rib.msb.se/filer/pdf/31582.pdf",
     "MCF brochure (English)": "https://rib.msb.se/filer/pdf/31523.pdf",
     "Ollama download": "https://ollama.com/download/Ollama.dmg",
     "AnythingLLM download": "https://cdn.anythingllm.com/latest/AnythingLLMDesktop-Silicon.dmg",

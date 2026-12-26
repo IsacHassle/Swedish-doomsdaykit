@@ -15,7 +15,7 @@ get() {   # url, file name
   curl -fsSL -o "$D/$2.part" "$1" && mv "$D/$2.part" "$D/$2" \
     || echo "Kunde inte hämta $2 just nu. Kör installationen igen senare."
 }
-get "https://rib.msb.se/filer/pdf/30828.pdf" "Om-krisen-eller-kriget-kommer.pdf"
+get "https://rib.msb.se/filer/pdf/31582.pdf" "Om-krisen-eller-kriget-kommer.pdf"
 get "https://rib.msb.se/filer/pdf/31523.pdf" "In-case-of-crisis-or-war.pdf"
 
 # The kit's own guide, so the AI can explain how to use the kit.
