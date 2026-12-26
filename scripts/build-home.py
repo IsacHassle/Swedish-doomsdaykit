@@ -185,7 +185,7 @@ def main():
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if name.endswith(".md") and " - " in name:
             src, title = name[:-3].split(" - ", 1)
-            advice.setdefault(src, []).append((title, swedish_page(name[:-3])))
+            advice.setdefault(src, []).append((title, swedish_page(name[:-3])[0]))
     advice_html = "".join(
         f'<h3>{html.escape(ADVICE_NAMES.get(src, src))}</h3><ul class="list cols">'
         + "".join(f'<li><a href="{href}">{html.escape(t)}</a></li>' for t, href in items) + "</ul>"
