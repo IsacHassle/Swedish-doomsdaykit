@@ -10,15 +10,19 @@ KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CFG="$KIT/config/libraries.txt"
 
 python3 - "$CFG" <<'PY'
-import re, sys, urllib.request
+import os, re, ssl, sys, urllib.request
 cfg = sys.argv[1]
 listings = {}
+# Python from python.org may lack root certificates; macOS keeps its own list here.
+SSL = ssl.create_default_context()
+if os.path.exists("/etc/ssl/cert.pem"):
+    SSL.load_verify_locations("/etc/ssl/cert.pem")
 
 def newest(url):
     folder, name = url.rsplit("/", 1)
     stem = name.rsplit("_", 1)[0]
     if folder not in listings:
-        listings[folder] = urllib.request.urlopen(folder + "/", timeout=60).read().decode()
+        listings[folder] = urllib.request.urlopen(folder + "/", timeout=60, context=SSL).read().decode()
     found = sorted(set(re.findall(re.escape(stem) + r'_(\d{4}-\d{2})\.zim"', listings[folder])))
     return f"{folder}/{stem}_{found[-1]}.zim" if found else url
 

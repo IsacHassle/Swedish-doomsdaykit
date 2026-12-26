@@ -11,6 +11,7 @@ Run with the kit's Python (made by scripts/get-tools.sh):
 import datetime
 import os
 import re
+import ssl
 import sys
 import urllib.parse
 import urllib.request
@@ -23,6 +24,12 @@ OUT = os.path.join(KIT, "documents", "library", "Svenska myndigheter")
 SOURCES = {"www.mcf.se": "MCF", "www.1177.se": "1177", "www.livsmedelsverket.se": "Livsmedelsverket",
            "www.krisinformation.se": "Krisinformation"}
 REFRESH = "--uppdatera" in sys.argv
+# Python from python.org has no root certificates until "Install Certificates.command" is run,
+# and then every page fails. macOS keeps its own list here, so use that as well.
+SYSTEM_CERTS = "/etc/ssl/cert.pem"
+SSL = ssl.create_default_context()
+if os.path.exists(SYSTEM_CERTS):
+    SSL.load_verify_locations(SYSTEM_CERTS)
 DROP = ("nav, header, footer, aside, script, style, noscript, form, button, svg, img, picture, figure, iframe, video, "
         "[role=navigation], [aria-label=Brödsmulor], .breadcrumb, .breadcrumbs, .c-breadcrumbs, .share, .c-share, "
         ".cookie, .feedback, .c-feedback, .print, .related, .c-related")
@@ -30,7 +37,7 @@ DROP = ("nav, header, footer, aside, script, style, noscript, form, button, svg,
 
 def page(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh) Krislada/1.0"})
-    html = urllib.request.urlopen(req, timeout=30).read()
+    html = urllib.request.urlopen(req, timeout=30, context=SSL).read()
     soup = BeautifulSoup(html, "html.parser")
     h1 = soup.find("h1")
     title = " ".join(h1.get_text(" ").split()) if h1 else (soup.title.get_text().strip() if soup.title else url)
@@ -77,7 +84,7 @@ def main():
         try:
             title, md = page(url)
         except Exception as e:   # one page failing must not stop the rest
-            print(f"  Kunde inte hämta {url} ({e.__class__.__name__})")
+            print(f"  Kunde inte hämta {url} ({e.__class__.__name__}: {e})")
             failed += 1
             continue
         if len(md) < 200:
